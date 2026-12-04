@@ -17,7 +17,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
   <style>
-    :root { --primary: #119252; --bg: #f4f6fb; --text: #1c2433; --muted: #6b7587; }
+    :root { color-scheme: light; --primary: #119252; --bg: #f2f6f4; --text: #1c2421; --muted: #66716d; --ring: #d3eedf; }
+    @media (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; --bg: #111613; --text: #e5ebe8; --muted: #9ba7a2; --ring: #1f3a2b; }
+    }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
       font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
@@ -33,7 +36,7 @@
     .logo { width: 88px; height: 88px; border-radius: 22px; box-shadow: 0 8px 24px rgba(17,146,82,.25); }
     h1 { margin: 0; font-size: 20px; }
     p { margin: 0; color: var(--muted); max-width: 320px; }
-    .spinner { width: 28px; height: 28px; border: 3px solid #d3eedf; border-top-color: var(--primary);
+    .spinner { width: 28px; height: 28px; border: 3px solid var(--ring); border-top-color: var(--primary);
       border-radius: 50%; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     button { height: 42px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--primary);

@@ -1,7 +1,7 @@
 // Service worker: lưu sẵn "vỏ" app (màn hình chờ, biểu tượng) để mở nhanh.
 // Dữ liệu thật vẫn lấy trực tiếp từ Google Apps Script mỗi lần mở.
 // Khi sửa bất kỳ file nào trong thư mục pwa/, hãy tăng số phiên bản dưới đây.
-const VERSION = 'danh-bo-v2';
+const VERSION = 'danh-bo-v3';
 const SHELL = [
   './',
   './index.html',
