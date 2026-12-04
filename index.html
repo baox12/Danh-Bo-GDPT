@@ -6,6 +6,9 @@
   <title>Gia Đình Phật Tử Chánh Pháp</title>
   <meta name="description" content="Ứng dụng quản lý danh bộ thành viên">
   <meta name="theme-color" content="#005d05">
+  <script>
+    try { var t = localStorage.getItem('pwa_theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  </script>
 
   <!-- Cài như app -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -18,8 +21,9 @@
 
   <style>
     :root { color-scheme: light; --primary: #005d05; --bg: #f1f4f2; --text: #122219; --muted: #6a7a70; --ring: #e6f2e7; }
+    :root[data-theme="dark"] { color-scheme: dark; --bg: #0e1410; --text: #e5ebe8; --muted: #9ba7a2; --ring: #1f3a2b; }
     @media (prefers-color-scheme: dark) {
-      :root { color-scheme: dark; --bg: #111613; --text: #e5ebe8; --muted: #9ba7a2; --ring: #1f3a2b; }
+      :root:not([data-theme="light"]) { color-scheme: dark; --bg: #0e1410; --text: #e5ebe8; --muted: #9ba7a2; --ring: #1f3a2b; }
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
@@ -99,6 +103,15 @@
         b.addEventListener('click', load);
       });
       window.addEventListener('online', function () { if (!offline.hidden) load(); });
+
+      // App bên trong báo chế độ sáng/tối đang dùng, để màn hình chờ lần sau cùng màu.
+      window.addEventListener('message', function (e) {
+        var d = e.data;
+        if (!d || d.type !== 'db-theme' || (d.theme !== 'dark' && d.theme !== 'light')) return;
+        if (!/(^|\.)(google\.com|googleusercontent\.com)$/.test(new URL(e.origin).hostname)) return;
+        document.documentElement.setAttribute('data-theme', d.theme);
+        try { localStorage.setItem('pwa_theme', d.theme); } catch (err) {}
+      });
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(function () {});
