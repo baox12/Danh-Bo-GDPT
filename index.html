@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gia Đình Phật Tử Chánh Pháp</title>
+  <meta name="description" content="Ứng dụng quản lý danh bộ thành viên">
+  <meta name="theme-color" content="#2f6fde">
+
+  <!-- Cài như app -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Chánh Pháp">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <style>
+    :root { --primary: #2f6fde; --bg: #f4f6fb; --text: #1c2433; --muted: #6b7587; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+    body { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+
+    #app { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); }
+
+    .screen { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: var(--bg);
+      transition: opacity .3s; }
+    .screen.fade { opacity: 0; pointer-events: none; }
+    .screen[hidden] { display: none; }
+    .logo { width: 88px; height: 88px; border-radius: 22px; box-shadow: 0 8px 24px rgba(47,111,222,.25); }
+    h1 { margin: 0; font-size: 20px; }
+    p { margin: 0; color: var(--muted); max-width: 320px; }
+    .spinner { width: 28px; height: 28px; border: 3px solid #dce6fb; border-top-color: var(--primary);
+      border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    button { height: 42px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--primary);
+      color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    #slow { display: none; }
+  </style>
+</head>
+<body>
+  <div id="splash" class="screen">
+    <img class="logo" src="icons/icon-192.png" alt="">
+    <h1 id="app-name">Gia Đình Phật Tử Chánh Pháp</h1>
+    <div class="spinner"></div>
+    <p id="slow">Mạng hơi chậm, vui lòng chờ thêm… <br><br><button type="button" data-retry>Thử lại</button></p>
+  </div>
+
+  <div id="offline" class="screen" hidden>
+    <img class="logo" src="icons/icon-192.png" alt="">
+    <h1>Không có kết nối mạng</h1>
+    <p>Ứng dụng cần Internet để tải dữ liệu. Hãy bật Wi-Fi hoặc dữ liệu di động rồi thử lại.</p>
+    <button type="button" data-retry>Thử lại</button>
+  </div>
+
+  <iframe id="app" title="Quản lý danh bộ" allow="clipboard-read; clipboard-write"></iframe>
+
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      var cfg = window.APP_CONFIG || {};
+      var frame = document.getElementById('app');
+      var splash = document.getElementById('splash');
+      var offline = document.getElementById('offline');
+      var slow = document.getElementById('slow');
+      var slowTimer;
+
+      if (cfg.APP_NAME) {
+        document.getElementById('app-name').textContent = cfg.APP_NAME;
+        document.title = cfg.APP_NAME;
+      }
+
+      function load() {
+        if (!navigator.onLine) {
+          offline.hidden = false;
+          return;
+        }
+        offline.hidden = true;
+        splash.classList.remove('fade');
+        slow.style.display = 'none';
+        clearTimeout(slowTimer);
+        slowTimer = setTimeout(function () { slow.style.display = 'block'; }, 20000);
+        frame.src = cfg.APP_URL;
+      }
+
+      frame.addEventListener('load', function () {
+        if (!frame.src) return;
+        clearTimeout(slowTimer);
+        splash.classList.add('fade');
+      });
+
+      document.querySelectorAll('[data-retry]').forEach(function (b) {
+        b.addEventListener('click', load);
+      });
+      window.addEventListener('online', function () { if (!offline.hidden) load(); });
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      }
+
+      load();
+    })();
+  </script>
+</body>
+</html>
